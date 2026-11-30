@@ -62,6 +62,14 @@ func get_contents(ctx *fiber.Ctx) error {
 		"type":      ctx.Query("type"),
 		"published": fmt.Sprintf("%d", published),
 	}
+
+	var token = ctx.Locals("customer_token").(models.CustomerToken)
+	if models.SanitizeData(token.CustomerID) == 1007 {
+		params["category"] = "PREMIUM"
+		_, result, err := content.Get(offset, limit, params)
+		return utils.GetArrayResponse(ctx, 0, result, "Unable to get Contents", err)
+	}
+
 	var key = fmt.Sprintf("content-%s", ctx.OriginalURL())
 	cache_data, err := utils.GetData(key)
 	if err != nil {
@@ -78,6 +86,12 @@ func get_home_contents(ctx *fiber.Ctx) error {
 	var content models.HomeData
 	var err error = nil
 	var token = ctx.Locals("customer_token").(models.CustomerToken)
+
+	if models.SanitizeData(token.CustomerID) == 1007 {
+		content, err = content.GetTesterList(token)
+		return utils.GetSingleResponse(ctx, []any{content}, "Unable to get Home Data", err)
+	}
+
 	var params = strings.ToUpper(strings.TrimSpace(ctx.Query("content-type")))
 	if len(params) == 0 {
 		content, err = content.GetHomeList(token)
@@ -114,6 +128,10 @@ func get_all_list(ctx *fiber.Ctx) error {
 	var limit int = utils.GetIntQueryParams(ctx.Query("limit"), 10)
 	var params = map[string]string{
 		"content_type": ctx.Query("content_type"),
+	}
+	var token = ctx.Locals("customer_token").(models.CustomerToken)
+	if models.SanitizeData(token.CustomerID) == 1007 {
+		params["category"] = "PREMIUM"
 	}
 	var list_type = strings.ToLower(ctx.Query("type"))
 	switch list_type {

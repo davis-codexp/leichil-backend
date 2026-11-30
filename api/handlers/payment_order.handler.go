@@ -58,6 +58,9 @@ func get_payment_orders(ctx *fiber.Ctx) error {
 func get_customer_payment_orders(ctx *fiber.Ctx) error {
 	var payment models.PaymentOrder
 	var token = ctx.Locals("customer_token").(models.CustomerToken)
+	if models.SanitizeData(token.CustomerID) == 1007 {
+		return utils.GetArrayResponse(ctx, 0, []any{}, "", nil)
+	}
 	_, result, err := payment.GetCustomerPurchase(token)
 	return utils.GetArrayResponse(ctx, 0, result, "Unable to get Customer Purchases", err)
 }

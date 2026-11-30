@@ -101,6 +101,35 @@ func (obj Content) Get(offset, limit int, params map[string]string) (CountResult
 	return GetListData(filter, fields, &obj, count_query, query, offset, limit)
 }
 
+func (obj HomeData) GetTesterList(token CustomerToken) (HomeData, error) {
+	var result HomeData
+	var segments []Segment
+	var content Content
+	var first_list []Content
+	var first_title string
+	var fields = get_home_content_fields(&content)
+
+	var first_section_query string = get_home_contents_query + content_category_filter + content_order_filter
+	_, first_result, err := GetListData([]any{"PREMIUM"}, fields, &content, "", first_section_query, 0, 5)
+	if err != nil {
+		log.Error("Unable to get First List: ", err.Error())
+	} else {
+		first_list = utils.FormatListResult[Content](first_result)
+	}
+
+	first_title = "New Releases"
+	var first_segment = Segment{
+		Title:       &first_title,
+		List:        &first_list,
+		ContentType: "",
+		ListType:    "new",
+	}
+	segments = append(segments, first_segment)
+	result.Segments = &segments
+	result.Carousel = &first_list
+	return result, nil
+}
+
 func (obj HomeData) GetHomeList(token CustomerToken) (HomeData, error) {
 	var result HomeData
 	var segments []Segment
@@ -209,6 +238,10 @@ func (obj Content) GetNewList(offset, limit int, params map[string]string) (Coun
 	if len(params["content_type"]) > 0 {
 		query += content_type_filter
 		filter = append(filter, params["content_type"])
+	}
+	if len(params["category"]) > 0 {
+		query += content_category_filter
+		filter = append(filter, params["category"])
 	}
 	query += content_order_filter
 	return GetListData(filter, fields, &obj, "", query, offset, limit)

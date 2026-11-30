@@ -57,6 +57,9 @@ func get_customer_favourites(ctx *fiber.Ctx) error {
 		"content": ctx.Query("content"),
 	}
 	var token = ctx.Locals("customer_token").(models.CustomerToken)
+	if models.SanitizeData(token.CustomerID) == 1007 {
+		return utils.GetArrayResponse(ctx, 0, []any{}, "Unable to get Favourites", nil)
+	}
 	_, result, err := fav.Get(offset, limit, params, token)
 	return utils.GetArrayResponse(ctx, 0, result, "Unable to get Favourites", err)
 }
