@@ -95,10 +95,15 @@ func purchase_verify_handler(ctx *fiber.Ctx) error {
 			if is_purchased {
 				return render_component(templates.AlreadyPurchased(), ctx, true, "")
 			}
+			var content models.Content
+			content, err := content.GetById(fmt.Sprintf("%d", models.SanitizeData(body.ContentID)), 1)
+			if err != nil {
+				return ctx.Status(fiber.StatusBadRequest).SendString("Invalid Data")
+			}
 			var api_key = os.Getenv("RZP_KEY_ID")
 			var order = new(models.PaymentOrder)
 			order.ContentID = body.ContentID
-			var order_result = order.CreatePurchaseOrder(models.SanitizeData(body.Price)*100, obj)
+			var order_result = order.CreatePurchaseOrder(models.SanitizeData(content.Price)*100, obj)
 			order_id, _ := order_result["order_id"].(string)
 			amount, _ := order_result["amount"].(int)
 			return render_component(
